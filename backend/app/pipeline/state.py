@@ -18,3 +18,4 @@ class BookPipelineState(TypedDict):
     retry_counts: dict[int, int]  # page_number -> retry count
     current_step: str
     error: str | None
+    pdf_url: str | None
