@@ -13,6 +13,10 @@ class Settings(BaseSettings):
     aws_region: str = "us-east-1"
     s3_bucket: str = "meandminebooks"
 
+    storage_backend: str = "local"  # "local" or "s3"
+    local_storage_path: str = "uploads"
+    local_storage_url: str = "http://localhost:8000/files"
+
     anthropic_api_key: str = ""
     openai_api_key: str = ""
 

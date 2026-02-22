@@ -23,6 +23,9 @@ node_modules/
 .DS_Store
 Thumbs.db
 
+# Local uploads
+uploads/
+
 # Test artifacts
 .pytest_cache/
 .coverage

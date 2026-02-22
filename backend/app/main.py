@@ -1,13 +1,17 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
+from app.config import settings
 from app.routers import auth, books, health
 
 app = FastAPI(title="meandminebooks API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=["http://localhost:3000", "http://localhost:3004"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -16,3 +20,9 @@ app.add_middleware(
 app.include_router(health.router, tags=["health"])
 app.include_router(auth.router, prefix="/auth", tags=["auth"])
 app.include_router(books.router, prefix="/books", tags=["books"])
+
+# Serve locally stored files in development
+if settings.storage_backend == "local":
+    uploads_path = os.path.abspath(settings.local_storage_path)
+    os.makedirs(uploads_path, exist_ok=True)
+    app.mount("/files", StaticFiles(directory=uploads_path), name="files")
