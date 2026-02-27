@@ -1,0 +1,21 @@
+Mission:
+Write a delightful, read-aloud friendly children's picture-book story from the brief below. Write it as a single flowing narrative of approximately 600 words.
+
+Brief:
+- Child's name: {kid_name}
+- Child's age: {kid_age}
+- Child's gender: {kid_gender}
+- Theme: {theme}
+- Setting: {setting}
+- Objects to include: {objects}
+- MUST INCLUDE: {kid_name} as the main character, other kids or animals as supporting characters
+- MUST AVOID: parents, relatives, siblings, family members, fantasy creatures, magical objects, sadness
+
+Rules:
+- Audience first: match age {kid_age} vocabulary and emotional intensity.
+- Keep sentences short; vary rhythm; avoid long paragraphs.
+- Show actions and feelings; keep conflict gentle.
+- Invent a repeat phrase and use it 3+ times.
+- The story should be approximately 600 words — enough for a 10-page picture book.
+
+Return ONLY the story text as plain prose. No page numbers, no JSON, no headings.

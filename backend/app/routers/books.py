@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, status
 from sqlalchemy import select
@@ -7,6 +8,7 @@ from sqlalchemy.orm import selectinload
 
 from app.database import get_db
 from app.models.book import Book, BookStatus
+from app.models.coupon import Coupon
 from app.models.kid_photo import KidPhoto
 from app.models.user import User
 from app.routers.auth import get_current_user
@@ -22,13 +24,33 @@ async def create_book(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    # Validate coupon
+    code = data.coupon_code.strip().upper()
+    result = await db.execute(select(Coupon).where(Coupon.code == code))
+    coupon = result.scalar_one_or_none()
+    if not coupon:
+        raise HTTPException(status_code=400, detail="Invalid coupon code")
+    if coupon.used:
+        raise HTTPException(status_code=400, detail="Coupon code has already been used")
+
     book = Book(
         user_id=current_user.id,
         kid_name=data.kid_name,
         kid_age=data.kid_age,
-        moral=data.moral,
+        kid_gender=data.kid_gender,
+        theme=data.theme,
+        setting=data.setting,
+        objects=data.objects,
     )
     db.add(book)
+    await db.flush()
+
+    # Mark coupon as used
+    coupon.used = True
+    coupon.used_by = current_user.id
+    coupon.book_id = book.id
+    coupon.used_at = datetime.now(timezone.utc)
+
     await db.commit()
     await db.refresh(book)
     return book
@@ -74,7 +96,7 @@ async def generate_book(
     book = result.scalar_one_or_none()
     if not book:
         raise HTTPException(status_code=404, detail="Book not found")
-    if book.status != BookStatus.PENDING:
+    if book.status not in (BookStatus.PENDING, BookStatus.FAILED):
         raise HTTPException(status_code=400, detail="Book is already being generated or completed")
 
     photo_result = await db.execute(
@@ -139,4 +161,23 @@ async def get_book_status(
     book = result.scalar_one_or_none()
     if not book:
         raise HTTPException(status_code=404, detail="Book not found")
-    return {"status": book.status.value, "pdf_url": book.pdf_url}
+    current_step = None
+    images_done = 0
+    total_images = 0
+    if book.pipeline_state:
+        current_step = book.pipeline_state.get("current_step")
+        total_images = len(book.pipeline_state.get("image_prompts", []))
+        if current_step == "image_generator":
+            raw_urls = book.pipeline_state.get("raw_image_urls", [])
+            images_done = sum(1 for u in raw_urls if u)
+        else:
+            image_urls = book.pipeline_state.get("image_urls", [])
+            images_done = sum(1 for u in image_urls if u)
+
+    return {
+        "status": book.status.value,
+        "pdf_url": book.pdf_url,
+        "current_step": current_step,
+        "images_done": images_done,
+        "total_images": total_images,
+    }

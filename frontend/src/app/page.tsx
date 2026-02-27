@@ -34,9 +34,9 @@ export default function HomePage() {
         </div>
         <div>
           <div className="text-3xl">{"\uD83D\uDCA1"}</div>
-          <h3 className="mt-2 font-semibold">Pick a Moral</h3>
+          <h3 className="mt-2 font-semibold">Pick a Theme</h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            Choose what life lesson the story should teach.
+            Choose a theme for the story — morals, adventure, or educational.
           </p>
         </div>
         <div>

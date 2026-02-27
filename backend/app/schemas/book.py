@@ -3,13 +3,17 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
-from app.models.book import BookStatus, Moral
+from app.models.book import BookStatus, Theme
 
 
 class BookCreate(BaseModel):
     kid_name: str
     kid_age: int
-    moral: Moral
+    kid_gender: str = "boy"
+    theme: Theme
+    setting: str | None = None
+    objects: str | None = None
+    coupon_code: str
 
 
 class BookPageResponse(BaseModel):
@@ -26,7 +30,10 @@ class BookResponse(BaseModel):
     id: uuid.UUID
     kid_name: str
     kid_age: int
-    moral: Moral
+    kid_gender: str
+    theme: Theme
+    setting: str | None
+    objects: str | None
     status: BookStatus
     pdf_url: str | None
     created_at: datetime
@@ -39,7 +46,8 @@ class BookListResponse(BaseModel):
     id: uuid.UUID
     kid_name: str
     kid_age: int
-    moral: Moral
+    kid_gender: str
+    theme: Theme
     status: BookStatus
     created_at: datetime
 

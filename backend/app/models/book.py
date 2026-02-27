@@ -3,13 +3,14 @@ import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import String, Integer, Enum, DateTime, ForeignKey, Text
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import UUID, JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
 
-class Moral(str, enum.Enum):
+class Theme(str, enum.Enum):
+    # Morals
     KINDNESS = "kindness"
     HONESTY = "honesty"
     COURAGE = "courage"
@@ -18,6 +19,20 @@ class Moral(str, enum.Enum):
     PATIENCE = "patience"
     GRATITUDE = "gratitude"
     RESPECT = "respect"
+    # Fun / Adventure
+    ADVENTURE = "adventure"
+    MYSTERY = "mystery"
+    FANTASY = "fantasy"
+    SPACE = "space"
+    DINOSAURS = "dinosaurs"
+    PIRATES = "pirates"
+    SUPERHEROES = "superheroes"
+    # Educational
+    SCIENCE = "science"
+    NATURE = "nature"
+    ANIMALS = "animals"
+    FRIENDSHIP = "friendship"
+    CREATIVITY = "creativity"
 
 
 class BookStatus(str, enum.Enum):
@@ -34,9 +49,13 @@ class Book(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
     kid_name: Mapped[str] = mapped_column(String(255), nullable=False)
     kid_age: Mapped[int] = mapped_column(Integer, nullable=False)
-    moral: Mapped[Moral] = mapped_column(Enum(Moral), nullable=False)
+    kid_gender: Mapped[str] = mapped_column(String(20), nullable=False, server_default="boy")
+    theme: Mapped[Theme] = mapped_column(Enum(Theme), nullable=False)
+    setting: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    objects: Mapped[str | None] = mapped_column(String(500), nullable=True)
     status: Mapped[BookStatus] = mapped_column(Enum(BookStatus), default=BookStatus.PENDING)
     pdf_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    pipeline_state: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
     user = relationship("User", back_populates="books")

@@ -1,43 +1,37 @@
-import json
-
-from app.pipeline.nodes.story_writer import get_anthropic_client
+from app.pipeline.json_utils import extract_json
+from app.pipeline.llm import story_completion
+from app.pipeline.prompts import load_prompt
 from app.pipeline.state import BookPipelineState
 
 
 async def art_director_node(state: BookPipelineState) -> dict:
-    client = get_anthropic_client()
-
-    story_text = "\n".join(
-        f"Page {p['page_number']}: {p['text']}" for p in state["story_pages"]
+    prompt = load_prompt(
+        "art_director",
+        kid_name=state["kid_name"],
+        kid_age=state["kid_age"],
+        kid_gender=state["kid_gender"],
+        story_text=state["story_text"],
     )
 
-    prompt = f"""You are an art director for a children's picture book. Create one image generation prompt per page.
+    text, model_id = await story_completion(prompt, max_tokens=8192)
+    pages_with_prompts = extract_json(text)
 
-The main character is a {state['kid_age']}-year-old child named {state['kid_name']}.
-
-Story:
-{story_text}
-
-For each page, create a detailed prompt for a photorealistic image generator. Include:
-- Scene description matching the page text
-- Character description (the child as the main character)
-- Setting, lighting, mood
-- Art style: photorealistic children's book illustration
-- Ensure visual consistency across all prompts
-
-Return ONLY a JSON array of strings, one prompt per page. The array length must match the number of pages.
-
-Example: ["prompt for page 1", "prompt for page 2"]"""
-
-    response = await client.messages.create(
-        model="claude-sonnet-4-20250514",
-        max_tokens=4096,
-        messages=[{"role": "user", "content": prompt}],
-    )
-
-    prompts = json.loads(response.content[0].text)
+    story_pages = [
+        {"page_number": p["page_number"], "text": p["text"]}
+        for p in pages_with_prompts
+    ]
+    image_prompts = [p["image_prompt"] for p in pages_with_prompts]
+    page_characters = [p.get("characters", []) for p in pages_with_prompts]
 
     return {
-        "image_prompts": prompts,
-        "current_step": "image_generator",
+        "story_pages": story_pages,
+        "image_prompts": image_prompts,
+        "page_characters": page_characters,
+        "model_logs": state.get("model_logs", []) + [{
+            "step": "art_director",
+            "model": model_id,
+            "input": prompt,
+            "output": text,
+        }],
+        "current_step": "character_sheet",
     }

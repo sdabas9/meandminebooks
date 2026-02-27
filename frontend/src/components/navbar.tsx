@@ -4,18 +4,29 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
+import api from "@/lib/api";
 
 export function Navbar() {
   const router = useRouter();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    setIsLoggedIn(!!localStorage.getItem("token"));
+    const token = localStorage.getItem("token");
+    setIsLoggedIn(!!token);
+    if (token) {
+      api.get("/auth/me").then((res) => {
+        setIsAdmin(res.data.is_admin);
+      }).catch(() => {
+        setIsAdmin(false);
+      });
+    }
   }, []);
 
   function handleLogout() {
     localStorage.removeItem("token");
     setIsLoggedIn(false);
+    setIsAdmin(false);
     router.push("/login");
   }
 
@@ -28,6 +39,11 @@ export function Navbar() {
         <div className="flex items-center gap-4">
           {isLoggedIn ? (
             <>
+              {isAdmin && (
+                <Link href="/admin">
+                  <Button variant="ghost">Admin</Button>
+                </Link>
+              )}
               <Link href="/create">
                 <Button variant="ghost">Create Book</Button>
               </Link>

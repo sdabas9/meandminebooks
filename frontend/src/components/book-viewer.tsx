@@ -21,7 +21,7 @@ export function BookViewer({ pages, kidName, pdfUrl }: BookViewerProps) {
           <img
             src={page.image_url}
             alt={`Page ${page.page_number}`}
-            className="h-96 w-full object-cover"
+            className="mx-auto w-1/2"
           />
         )}
         <div className="p-8">

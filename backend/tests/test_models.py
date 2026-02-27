@@ -2,7 +2,7 @@ import pytest
 from sqlalchemy import select
 
 from app.models.user import User
-from app.models.book import Book, BookStatus, Moral
+from app.models.book import Book, BookStatus, Theme
 from app.models.kid_photo import KidPhoto
 
 
@@ -28,7 +28,7 @@ async def test_create_book_with_pages(db_session):
         user_id=user.id,
         kid_name="Luna",
         kid_age=5,
-        moral=Moral.KINDNESS,
+        theme=Theme.KINDNESS,
         status=BookStatus.PENDING,
     )
     db_session.add(book)

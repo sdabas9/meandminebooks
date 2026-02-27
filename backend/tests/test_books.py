@@ -23,7 +23,7 @@ async def test_create_book():
         token = await get_auth_token(client)
         resp = await client.post(
             "/books/",
-            json={"kid_name": "Luna", "kid_age": 5, "moral": "kindness"},
+            json={"kid_name": "Luna", "kid_age": 5, "theme": "kindness"},
             headers={"Authorization": f"Bearer {token}"},
         )
     assert resp.status_code == 201
@@ -38,7 +38,7 @@ async def test_list_books():
         token = await get_auth_token(client)
         await client.post(
             "/books/",
-            json={"kid_name": "Max", "kid_age": 7, "moral": "courage"},
+            json={"kid_name": "Max", "kid_age": 7, "theme": "courage"},
             headers={"Authorization": f"Bearer {token}"},
         )
         resp = await client.get("/books/", headers={"Authorization": f"Bearer {token}"})
@@ -52,7 +52,7 @@ async def test_get_book():
         token = await get_auth_token(client)
         create_resp = await client.post(
             "/books/",
-            json={"kid_name": "Zoe", "kid_age": 4, "moral": "empathy"},
+            json={"kid_name": "Zoe", "kid_age": 4, "theme": "empathy"},
             headers={"Authorization": f"Bearer {token}"},
         )
         book_id = create_resp.json()["id"]

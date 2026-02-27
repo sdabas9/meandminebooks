@@ -41,12 +41,11 @@ class S3StorageService:
     """Stores files in AWS S3. For production."""
 
     def __init__(self):
-        self.s3 = boto3.client(
-            "s3",
-            aws_access_key_id=settings.aws_access_key_id,
-            aws_secret_access_key=settings.aws_secret_access_key,
-            region_name=settings.aws_region,
-        )
+        kwargs = {"region_name": settings.aws_region}
+        if settings.aws_access_key_id:
+            kwargs["aws_access_key_id"] = settings.aws_access_key_id
+            kwargs["aws_secret_access_key"] = settings.aws_secret_access_key
+        self.s3 = boto3.client("s3", **kwargs)
         self.bucket = settings.s3_bucket
 
     async def upload_file(

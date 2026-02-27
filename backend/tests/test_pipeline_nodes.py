@@ -13,9 +13,10 @@ from app.pipeline.nodes.pdf_composer import pdf_composer_node
 def make_base_state(**overrides) -> BookPipelineState:
     """Helper to create a default pipeline state for tests."""
     state: BookPipelineState = {
+        "book_id": "test-book-id",
         "kid_name": "Luna",
         "kid_age": 5,
-        "moral": "kindness",
+        "theme": "kindness",
         "photo_url": "https://example.com/photo.jpg",
         "story_pages": [],
         "image_prompts": [],
@@ -143,10 +144,11 @@ async def test_image_generator_creates_images():
     mock_openai = AsyncMock()
     mock_image_response = MagicMock()
     mock_image_response.data = [MagicMock(b64_json="ZmFrZWltYWdl")]
-    mock_openai.images.generate = AsyncMock(return_value=mock_image_response)
+    mock_openai.images.edit = AsyncMock(return_value=mock_image_response)
 
     mock_storage = AsyncMock()
     mock_storage.upload_file = AsyncMock(return_value="https://s3.example.com/images/1.png")
+    mock_storage.download_file = AsyncMock(return_value=b"fake photo bytes")
 
     state = make_base_state(
         story_pages=[{"page_number": 1, "text": "Luna found a puppy."}],
@@ -168,10 +170,11 @@ async def test_image_generator_skips_existing_images():
     mock_openai = AsyncMock()
     mock_image_response = MagicMock()
     mock_image_response.data = [MagicMock(b64_json="ZmFrZWltYWdl")]
-    mock_openai.images.generate = AsyncMock(return_value=mock_image_response)
+    mock_openai.images.edit = AsyncMock(return_value=mock_image_response)
 
     mock_storage = AsyncMock()
     mock_storage.upload_file = AsyncMock(return_value="https://s3.example.com/images/2.png")
+    mock_storage.download_file = AsyncMock(return_value=b"fake photo bytes")
 
     state = make_base_state(
         story_pages=[
@@ -189,7 +192,7 @@ async def test_image_generator_skips_existing_images():
 
     assert len(result["image_urls"]) == 2
     assert result["image_urls"][0] == "https://s3.example.com/images/1.png"  # kept
-    mock_openai.images.generate.assert_called_once()  # only called for page 2
+    mock_openai.images.edit.assert_called_once()  # only called for page 2
 
 
 # Art Critic tests
@@ -201,6 +204,9 @@ async def test_art_critic_approves_good_images():
     mock_client = AsyncMock()
     mock_client.messages.create = AsyncMock(return_value=mock_response)
 
+    mock_storage = AsyncMock()
+    mock_storage.download_file = AsyncMock(return_value=b"fake image bytes")
+
     state = make_base_state(
         story_pages=[{"page_number": 1, "text": "Luna found a puppy."}],
         image_prompts=["A girl finding a puppy"],
@@ -208,7 +214,8 @@ async def test_art_critic_approves_good_images():
         current_step="art_critic",
     )
 
-    with patch("app.pipeline.nodes.art_critic.get_anthropic_client", return_value=mock_client):
+    with patch("app.pipeline.nodes.art_critic.get_anthropic_client", return_value=mock_client), \
+         patch("app.pipeline.nodes.art_critic.StorageService", return_value=mock_storage):
         result = await art_critic_node(state)
 
     assert result["current_step"] == "pdf_composer"
@@ -222,6 +229,9 @@ async def test_art_critic_rejects_and_loops_back():
     mock_client = AsyncMock()
     mock_client.messages.create = AsyncMock(return_value=mock_response)
 
+    mock_storage = AsyncMock()
+    mock_storage.download_file = AsyncMock(return_value=b"fake image bytes")
+
     state = make_base_state(
         story_pages=[{"page_number": 1, "text": "Luna found a puppy."}],
         image_prompts=["A girl finding a puppy"],
@@ -229,7 +239,8 @@ async def test_art_critic_rejects_and_loops_back():
         current_step="art_critic",
     )
 
-    with patch("app.pipeline.nodes.art_critic.get_anthropic_client", return_value=mock_client):
+    with patch("app.pipeline.nodes.art_critic.get_anthropic_client", return_value=mock_client), \
+         patch("app.pipeline.nodes.art_critic.StorageService", return_value=mock_storage):
         result = await art_critic_node(state)
 
     assert result["current_step"] == "image_generator"

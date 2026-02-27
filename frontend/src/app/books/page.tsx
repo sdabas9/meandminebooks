@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import api from "@/lib/api";
+import axios from "axios";
 import { Book } from "@/types";
 
 export default function BooksListPage() {
+  const router = useRouter();
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -16,12 +19,17 @@ export default function BooksListPage() {
       try {
         const resp = await api.get("/books/");
         setBooks(resp.data);
+      } catch (err) {
+        if (axios.isAxiosError(err) && err.response?.status === 401) {
+          router.push("/login");
+          return;
+        }
       } finally {
         setLoading(false);
       }
     }
     fetchBooks();
-  }, []);
+  }, [router]);
 
   if (loading) return <div className="p-12 text-center">Loading...</div>;
 
@@ -47,7 +55,7 @@ export default function BooksListPage() {
                   <div>
                     <p className="font-medium">{book.kid_name}&apos;s Book</p>
                     <p className="text-sm text-muted-foreground">
-                      {book.moral} - {new Date(book.created_at).toLocaleDateString()}
+                      {book.theme} - {new Date(book.created_at).toLocaleDateString()}
                     </p>
                   </div>
                   <span
