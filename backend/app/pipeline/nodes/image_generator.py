@@ -1,6 +1,6 @@
 import logging
 
-from app.config import settings
+from app.config import Settings
 from app.pipeline.checkpoint import save_checkpoint
 from app.pipeline.llm import generate_image
 from app.pipeline.prompts import load_prompt
@@ -16,9 +16,19 @@ def get_storage_service() -> StorageService:
 
 async def image_generator_node(state: BookPipelineState) -> dict:
     storage = get_storage_service()
+    settings = Settings()
 
     # Download kid's photo once to use as reference for consistency
     photo_bytes = await storage.download_file(state["photo_url"])
+
+    # Download generator style reference if configured
+    gen_style_bytes: bytes | None = None
+    if settings.generator_style_reference_url:
+        try:
+            gen_style_bytes = await storage.download_file(settings.generator_style_reference_url)
+            logger.info("Loaded generator style reference from %s", settings.generator_style_reference_url)
+        except Exception:
+            logger.warning("Failed to download generator style reference, continuing without it")
 
     page_characters = state.get("page_characters", [])
     char_refs: dict[str, str] = dict(state.get("character_reference_images", {}))
@@ -40,6 +50,8 @@ async def image_generator_node(state: BookPipelineState) -> dict:
 
         # Collect labeled reference images: (label, bytes) pairs
         reference_images: list[tuple[str, bytes]] = []
+        if gen_style_bytes:
+            reference_images.append(("STYLE REFERENCE — match this visual style, color palette, and rendering technique", gen_style_bytes))
         reference_images.append((f"REFERENCE PHOTO OF {state['kid_name'].upper()} — match face, hair, skin tone, build", photo_bytes))
         characters_on_page = page_characters[i] if i < len(page_characters) else []
         ref_char_names = []

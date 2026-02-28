@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.celery_app import celery_app
-from app.config import settings
+from app.config import Settings
 from app.pipeline.graph import run_pipeline
 from app.pipeline.state import BookPipelineState
 from app.models.book import Book, BookPage, BookStatus
@@ -12,7 +12,7 @@ from app.models.book import Book, BookPage, BookStatus
 
 def _make_session():
     """Create a fresh engine+session for each task to avoid connection conflicts."""
-    engine = create_async_engine(settings.database_url, pool_size=2)
+    engine = create_async_engine(Settings().database_url, pool_size=2)
     return async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 

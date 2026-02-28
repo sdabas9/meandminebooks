@@ -4,7 +4,7 @@ import tempfile
 
 from fpdf import FPDF
 
-from app.config import settings
+from app.config import Settings
 from app.pipeline.nodes.image_generator import get_storage_service
 from app.pipeline.state import BookPipelineState
 
@@ -232,6 +232,7 @@ async def pdf_composer_node(state: BookPipelineState) -> dict:
     for url in state["image_urls"]:
         image_data.append(await _download_or_none(storage, url))
 
+    settings = Settings()
     if settings.debug_pdf:
         # Download all reference images for debug mode
         kid_photo_data = await _download_or_none(storage, state.get("photo_url"))

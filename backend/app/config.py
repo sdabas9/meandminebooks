@@ -46,8 +46,9 @@ class Settings(BaseSettings):
     google_nano_banana_image_model: str = "gemini-3.1-flash-image-preview"
     openai_image_model: str = "gpt-image-1"
 
-    # Style reference image URL (uploaded via admin)
-    style_reference_url: str = ""
+    # Style reference image URLs (uploaded via admin)
+    generator_style_reference_url: str = ""  # step 1: image generator
+    style_reference_url: str = ""            # step 2: image illustrator
 
     # Story writer style: sensory | structured | whimsical | custom
     story_writer_style: str = "structured"

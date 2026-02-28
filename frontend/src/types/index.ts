@@ -82,6 +82,7 @@ export interface ModelConfig {
   google_image_model: string;
   google_nano_banana_image_model: string;
   openai_image_model: string;
+  generator_style_reference_url: string;
   style_reference_url: string;
   story_writer_style: string;
   test_image_limit: number;

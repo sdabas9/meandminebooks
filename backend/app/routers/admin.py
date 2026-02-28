@@ -48,6 +48,7 @@ class ModelConfigResponse(BaseModel):
     google_image_model: str
     google_nano_banana_image_model: str
     openai_image_model: str
+    generator_style_reference_url: str
     style_reference_url: str
     story_writer_style: str
     test_image_limit: int
@@ -64,6 +65,7 @@ class ModelConfigUpdate(BaseModel):
     google_image_model: str | None = None
     google_nano_banana_image_model: str | None = None
     openai_image_model: str | None = None
+    generator_style_reference_url: str | None = None
     style_reference_url: str | None = None
     story_writer_style: str | None = None
     test_image_limit: int | None = None
@@ -131,6 +133,7 @@ async def get_config():
         google_image_model=settings.google_image_model,
         google_nano_banana_image_model=settings.google_nano_banana_image_model,
         openai_image_model=settings.openai_image_model,
+        generator_style_reference_url=settings.generator_style_reference_url,
         style_reference_url=settings.style_reference_url,
         story_writer_style=settings.story_writer_style,
         test_image_limit=settings.test_image_limit,
@@ -198,6 +201,42 @@ async def upload_style_reference(file: UploadFile = File(...)):
     env_path.write_text("\n".join(f"{k}={v}" for k, v in existing.items()) + "\n")
 
     return {"style_reference_url": url}
+
+
+@router.post("/generator-style-reference")
+async def upload_generator_style_reference(file: UploadFile = File(...)):
+    """Upload a style reference image used by the image generator (step 1)."""
+    allowed = {"image/jpeg", "image/png", "image/webp"}
+    if file.content_type not in allowed:
+        raise HTTPException(status_code=400, detail="Only JPEG, PNG, or WebP images allowed")
+
+    content = await file.read()
+    if len(content) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="File too large (max 10MB)")
+
+    from app.services.storage import StorageService
+    storage = StorageService()
+    url = await storage.upload_file(
+        file_content=content,
+        filename=file.filename or "generator_style_reference.png",
+        content_type=file.content_type,
+        folder="config",
+    )
+
+    # Persist to settings and .env
+    settings.generator_style_reference_url = url
+    env_path = Path(__file__).resolve().parent.parent.parent / ".env"
+    existing: dict[str, str] = {}
+    if env_path.exists():
+        for line in env_path.read_text().splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                existing[k.strip()] = v.strip()
+    existing["GENERATOR_STYLE_REFERENCE_URL"] = url
+    env_path.write_text("\n".join(f"{k}={v}" for k, v in existing.items()) + "\n")
+
+    return {"generator_style_reference_url": url}
 
 
 # ── Book endpoints ──────────────────────────────────────────────────────────

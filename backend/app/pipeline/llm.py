@@ -10,13 +10,14 @@ from google.genai import types
 from openai import AsyncOpenAI
 from PIL import Image
 
-from app.config import settings
+from app.config import Settings
 
 
 # ── Story / text completion ──────────────────────────────────────────
 
 async def story_completion(prompt: str, max_tokens: int = 4096) -> tuple[str, str]:
     """Run a text completion. Returns (response_text, model_id)."""
+    settings = Settings()
     provider = settings.story_model_provider
 
     if provider == "openai":
@@ -48,6 +49,7 @@ async def story_completion(prompt: str, max_tokens: int = 4096) -> tuple[str, st
 async def vision_completion(prompt: str, image_bytes: bytes, max_tokens: int = 1024) -> tuple[str, str]:
     """Run a vision completion. Returns (response_text, model_id)."""
     import base64
+    settings = Settings()
     provider = settings.vision_model_provider
 
     if provider == "google":
@@ -90,6 +92,7 @@ async def vision_completion(prompt: str, image_bytes: bytes, max_tokens: int = 1
 def _vision_google(prompt: str, image_bytes: bytes) -> str:
     """Analyze image using Gemini."""
     import time
+    settings = Settings()
     max_attempts = settings.google_max_retries
     client = genai.Client(
         api_key=settings.google_api_key,
@@ -124,6 +127,7 @@ async def generate_image(prompt: str, reference_images: list[tuple[str, bytes]])
     reference_images: list of (label, image_bytes) pairs — e.g.
     [("STYLE REFERENCE ...", bytes), ("REFERENCE PHOTO OF KID ...", bytes), ...]
     """
+    settings = Settings()
     provider = settings.image_model_provider
 
     if provider == "google":
@@ -145,9 +149,10 @@ async def generate_image(prompt: str, reference_images: list[tuple[str, bytes]])
         raise ValueError(f"Unknown image model provider: {provider}")
 
 
-def _generate_image_google(prompt: str, reference_images: list[tuple[str, bytes]], model_override: str | None = None) -> bytes | None:
+def _generate_image_google(prompt: str, reference_images: list[tuple[str, bytes]], model_override: str | None = None, image_size: str = "1K") -> bytes | None:
     """Generate image using Gemini."""
     import time
+    settings = Settings()
     max_attempts = settings.google_max_retries
     client = genai.Client(
         api_key=settings.google_api_key,
@@ -169,7 +174,7 @@ def _generate_image_google(prompt: str, reference_images: list[tuple[str, bytes]
                     response_modalities=["TEXT", "IMAGE"],
                     image_config=types.ImageConfig(
                         aspect_ratio="1:1",
-                        image_size="1K",
+                        image_size=image_size,
                     ),
                 ),
             )
@@ -217,7 +222,7 @@ def _composite_reference_grid(labeled_images: list[tuple[str, bytes]]) -> tuple[
 async def _generate_image_openai(prompt: str, reference_images: list[tuple[str, bytes]]) -> bytes | None:
     """Generate image using OpenAI gpt-image-1."""
     import base64
-
+    settings = Settings()
     client = AsyncOpenAI(api_key=settings.openai_api_key)
 
     if len(reference_images) == 1:
@@ -246,22 +251,24 @@ async def _generate_image_openai(prompt: str, reference_images: list[tuple[str, 
 
 # ── Image illustration (style transfer) ──────────────────────────────
 
-async def illustrate_image(prompt: str, reference_images: list[tuple[str, bytes]]) -> tuple[bytes | None, str]:
+async def illustrate_image(prompt: str, reference_images: list[tuple[str, bytes]], image_size: str = "1K") -> tuple[bytes | None, str]:
     """Re-render an image in a target style. Returns (image_bytes_or_None, model_id).
 
     reference_images: list of (label, image_bytes) pairs — e.g.
     [("STYLE REFERENCE ...", bytes), ("RAW IMAGE ...", bytes)]
+    image_size: output resolution — "1K", "2K", or "4K" (Google only)
     """
+    settings = Settings()
     provider = settings.image_model_provider
 
     if provider == "google":
         model_id = settings.google_image_model
-        img = _generate_image_google(prompt, reference_images, model_id)
+        img = _generate_image_google(prompt, reference_images, model_id, image_size=image_size)
         return img, model_id
 
     elif provider == "google_nano_banana":
         model_id = settings.google_nano_banana_image_model
-        img = _generate_image_google(prompt, reference_images, model_id)
+        img = _generate_image_google(prompt, reference_images, model_id, image_size=image_size)
         return img, model_id
 
     elif provider == "openai":

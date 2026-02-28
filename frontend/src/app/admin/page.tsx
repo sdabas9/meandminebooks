@@ -25,7 +25,9 @@ const DEFAULT_CONFIG: ModelConfig = {
   google_image_model: "",
   google_nano_banana_image_model: "",
   openai_image_model: "",
+  generator_style_reference_url: "",
   style_reference_url: "",
+  story_writer_style: "structured",
   test_image_limit: 0,
   debug_pdf: false,
 };
@@ -35,6 +37,7 @@ export default function AdminConfigPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingStyle, setUploadingStyle] = useState(false);
+  const [uploadingGenStyle, setUploadingGenStyle] = useState(false);
   const [message, setMessage] = useState<{
     type: "success" | "error";
     text: string;
@@ -60,6 +63,37 @@ export default function AdminConfigPage() {
   ) {
     setConfig((prev) => ({ ...prev, [key]: value }));
     setMessage(null);
+  }
+
+  async function handleGenStyleUpload(file: File) {
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowed.includes(file.type)) {
+      setMessage({ type: "error", text: "Only JPEG, PNG, or WebP images allowed." });
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setMessage({ type: "error", text: "File too large (max 10MB)." });
+      return;
+    }
+    setUploadingGenStyle(true);
+    setMessage(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const resp = await api.post<{ generator_style_reference_url: string }>(
+        "/admin/generator-style-reference",
+        formData
+      );
+      setConfig((prev) => ({
+        ...prev,
+        generator_style_reference_url: resp.data.generator_style_reference_url,
+      }));
+      setMessage({ type: "success", text: "Generator style reference uploaded." });
+    } catch {
+      setMessage({ type: "error", text: "Failed to upload generator style reference." });
+    } finally {
+      setUploadingGenStyle(false);
+    }
   }
 
   async function handleStyleUpload(file: File) {
@@ -268,13 +302,62 @@ export default function AdminConfigPage() {
         </CardContent>
       </Card>
 
-      {/* Style Reference */}
+      {/* Generator Style Reference (Step 1) */}
       <Card>
         <CardContent className="space-y-5 pt-6">
-          <h2 className="text-lg font-semibold">Style Reference</h2>
+          <h2 className="text-lg font-semibold">Generator Style Reference</h2>
           <p className="text-sm text-muted-foreground">
-            Upload an illustration to use as the art style reference for all
-            generated book images.
+            Step 1 — Upload a reference image to guide the visual style of raw
+            generated images (e.g. a photo with the desired look and feel).
+          </p>
+
+          {config.generator_style_reference_url && (
+            <div className="overflow-hidden rounded-lg border">
+              <img
+                src={config.generator_style_reference_url}
+                alt="Generator style reference"
+                className="h-48 w-full object-cover"
+              />
+            </div>
+          )}
+
+          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              disabled={uploadingGenStyle}
+              onClick={() => {
+                const input = document.createElement("input");
+                input.type = "file";
+                input.accept = "image/jpeg,image/png,image/webp";
+                input.onchange = (e) => {
+                  const file = (e.target as HTMLInputElement).files?.[0];
+                  if (file) handleGenStyleUpload(file);
+                };
+                input.click();
+              }}
+            >
+              {uploadingGenStyle
+                ? "Uploading..."
+                : config.generator_style_reference_url
+                  ? "Replace Image"
+                  : "Upload Image"}
+            </Button>
+            {config.generator_style_reference_url && (
+              <span className="text-xs text-muted-foreground truncate max-w-xs">
+                {config.generator_style_reference_url.split("/").pop()}
+              </span>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Illustrator Style Reference (Step 2) */}
+      <Card>
+        <CardContent className="space-y-5 pt-6">
+          <h2 className="text-lg font-semibold">Illustrator Style Reference</h2>
+          <p className="text-sm text-muted-foreground">
+            Step 2 — Upload an illustration to use as the art style for the
+            final illustrated images.
           </p>
 
           {config.style_reference_url && (

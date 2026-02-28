@@ -3,7 +3,7 @@ import json
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from app.config import settings
+from app.config import Settings
 
 
 async def save_checkpoint(book_id: str, state: dict):
@@ -23,7 +23,7 @@ async def save_checkpoint(book_id: str, state: dict):
         "current_step": state.get("current_step", ""),
         "pdf_url": state.get("pdf_url"),
     }
-    engine = create_async_engine(settings.database_url, pool_size=1)
+    engine = create_async_engine(Settings().database_url, pool_size=1)
     try:
         async with engine.begin() as conn:
             await conn.execute(

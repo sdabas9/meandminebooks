@@ -1,5 +1,5 @@
 Mission:
-Write a playful, whimsical children's picture-book story from the brief below in the spirit of Roald Dahl and Dr. Seuss — full of wit, surprise, and sheer fun. Write it as a single flowing narrative of approximately 600 words.
+Write a playful, whimsical children's picture-book story from the brief below in the spirit of Roald Dahl and Dr. Seuss — full of wit, surprise, and sheer fun. Write it as a single flowing narrative of approximately 1000 words.
 
 Brief:
 - Child's name: {kid_name}
@@ -21,6 +21,6 @@ Rules:
 - Show actions and feelings; keep conflict gentle and funny.
 - Invent a repeat phrase and use it 3+ times as a comic refrain.
 - End with a punchline, a wink, or a wonderfully silly twist.
-- The story should be approximately 600 words — enough for a 10-page picture book.
+- The story should be approximately 1000 words — enough for a 16-page picture book.
 
 Return ONLY the story text as plain prose. No page numbers, no JSON, no headings.
