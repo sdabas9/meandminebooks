@@ -12,21 +12,28 @@ export function Navbar() {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    setIsLoggedIn(!!token);
-    if (token) {
-      api.get("/auth/me").then((res) => {
-        setIsAdmin(res.data.is_admin);
-      }).catch(() => {
+    function syncAuth() {
+      const token = localStorage.getItem("token");
+      setIsLoggedIn(!!token);
+      if (token) {
+        api.get("/auth/me").then((res) => {
+          setIsAdmin(res.data.is_admin);
+        }).catch(() => {
+          setIsAdmin(false);
+        });
+      } else {
         setIsAdmin(false);
-      });
+      }
     }
+
+    syncAuth();
+    window.addEventListener("auth-change", syncAuth);
+    return () => window.removeEventListener("auth-change", syncAuth);
   }, []);
 
   function handleLogout() {
     localStorage.removeItem("token");
-    setIsLoggedIn(false);
-    setIsAdmin(false);
+    window.dispatchEvent(new Event("auth-change"));
     router.push("/login");
   }
 

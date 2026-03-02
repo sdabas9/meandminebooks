@@ -26,6 +26,7 @@ export default function LoginPage() {
         password: formData.get("password"),
       });
       localStorage.setItem("token", resp.data.access_token);
+      window.dispatchEvent(new Event("auth-change"));
       router.push("/create");
     } catch {
       setError("Invalid email or password.");
