@@ -19,7 +19,7 @@ def _make_session():
 STEP_ORDER = ["story_writer", "story_editor", "story_rewriter", "art_director", "character_sheet", "image_generator", "image_illustrator", "pdf_composer", "done"]
 
 
-@celery_app.task(bind=True, max_retries=1)
+@celery_app.task(bind=True, max_retries=1, acks_late=True, reject_on_worker_lost=True)
 def generate_book_task(self, book_id: str, photo_url: str):
     """Run the full book generation pipeline as a Celery task."""
     loop = asyncio.new_event_loop()
