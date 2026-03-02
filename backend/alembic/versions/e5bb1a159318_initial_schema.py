@@ -39,7 +39,7 @@ def upgrade() -> None:
         sa.Column('moral', sa.Enum('kindness', 'honesty', 'courage', 'sharing', 'empathy', 'patience', 'gratitude', 'respect', name='moral'), nullable=False),
         sa.Column('setting', sa.String(255), nullable=True),
         sa.Column('objects', sa.String(500), nullable=True),
-        sa.Column('status', sa.Enum('pending', 'generating', 'completed', 'failed', name='bookstatus'), nullable=True),
+        sa.Column('status', sa.Enum('PENDING', 'GENERATING', 'COMPLETED', 'FAILED', name='bookstatus'), nullable=True),
         sa.Column('pdf_url', sa.String(500), nullable=True),
         sa.Column('pipeline_state', postgresql.JSON(astext_type=sa.Text()), nullable=True),
         sa.Column('created_at', sa.DateTime(timezone=True), nullable=True),
