@@ -97,13 +97,15 @@ export default function BookDetailPage() {
         <CardContent>
           {displayStatus === "completed" && book.pages.length > 0 ? (
             <BookViewer pages={book.pages} kidName={book.kid_name} pdfUrl={book.pdf_url} />
-          ) : displayStatus === "failed" ? (
+          ) : displayStatus === "failed" || displayStatus === "pending" ? (
             <div className="space-y-4 py-8 text-center">
-              <p className="text-red-500">
-                Something went wrong generating your book.
+              <p className={displayStatus === "failed" ? "text-red-500" : "text-muted-foreground"}>
+                {displayStatus === "failed"
+                  ? "Something went wrong generating your book."
+                  : "Your book is ready to be generated."}
               </p>
               <Button onClick={handleRetry} disabled={retrying}>
-                {retrying ? "Retrying..." : "Retry Generation"}
+                {retrying ? "Starting..." : displayStatus === "failed" ? "Retry Generation" : "Generate Book"}
               </Button>
             </div>
           ) : (

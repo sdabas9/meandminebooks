@@ -5,9 +5,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
+from app.config_db import load_config_into_env
 from app.routers import admin, auth, books, health
 
 app = FastAPI(title="meandminebooks API")
+
+
+@app.on_event("startup")
+async def startup():
+    await load_config_into_env()
 
 app.add_middleware(
     CORSMiddleware,

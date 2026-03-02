@@ -1,4 +1,7 @@
+import asyncio
+
 from celery import Celery
+from celery.signals import worker_init
 
 from app.config import settings
 
@@ -17,3 +20,11 @@ celery_app.conf.update(
 )
 
 celery_app.autodiscover_tasks(["app.tasks"])
+
+
+@worker_init.connect
+def on_worker_init(**kwargs):
+    from app.config_db import load_config_into_env
+    loop = asyncio.new_event_loop()
+    loop.run_until_complete(load_config_into_env())
+    loop.close()

@@ -1,4 +1,3 @@
-import os
 import random
 import string
 import uuid
@@ -143,24 +142,15 @@ async def get_config():
 
 @router.put("/config", response_model=ModelConfigResponse)
 async def update_config(data: ModelConfigUpdate):
+    from app.config_db import save_config
+
     updates: dict[str, str] = {}
     for field, value in data.model_dump(exclude_none=True).items():
         setattr(settings, field, value)
         updates[field.upper()] = str(value)
 
     if updates:
-        env_path = Path(__file__).resolve().parent.parent.parent / ".env"
-        existing: dict[str, str] = {}
-        if env_path.exists():
-            for line in env_path.read_text().splitlines():
-                line = line.strip()
-                if line and not line.startswith("#") and "=" in line:
-                    k, v = line.split("=", 1)
-                    existing[k.strip()] = v.strip()
-        existing.update(updates)
-        env_path.write_text(
-            "\n".join(f"{k}={v}" for k, v in existing.items()) + "\n"
-        )
+        await save_config(updates)
 
     return await get_config()
 
@@ -187,18 +177,10 @@ async def upload_style_reference(file: UploadFile = File(...)):
         folder="config",
     )
 
-    # Persist to settings and .env
+    # Persist to settings and DB
+    from app.config_db import save_config
     settings.style_reference_url = url
-    env_path = Path(__file__).resolve().parent.parent.parent / ".env"
-    existing: dict[str, str] = {}
-    if env_path.exists():
-        for line in env_path.read_text().splitlines():
-            line = line.strip()
-            if line and not line.startswith("#") and "=" in line:
-                k, v = line.split("=", 1)
-                existing[k.strip()] = v.strip()
-    existing["STYLE_REFERENCE_URL"] = url
-    env_path.write_text("\n".join(f"{k}={v}" for k, v in existing.items()) + "\n")
+    await save_config({"STYLE_REFERENCE_URL": url})
 
     return {"style_reference_url": url}
 
@@ -223,18 +205,10 @@ async def upload_generator_style_reference(file: UploadFile = File(...)):
         folder="config",
     )
 
-    # Persist to settings and .env
+    # Persist to settings and DB
+    from app.config_db import save_config
     settings.generator_style_reference_url = url
-    env_path = Path(__file__).resolve().parent.parent.parent / ".env"
-    existing: dict[str, str] = {}
-    if env_path.exists():
-        for line in env_path.read_text().splitlines():
-            line = line.strip()
-            if line and not line.startswith("#") and "=" in line:
-                k, v = line.split("=", 1)
-                existing[k.strip()] = v.strip()
-    existing["GENERATOR_STYLE_REFERENCE_URL"] = url
-    env_path.write_text("\n".join(f"{k}={v}" for k, v in existing.items()) + "\n")
+    await save_config({"GENERATOR_STYLE_REFERENCE_URL": url})
 
     return {"generator_style_reference_url": url}
 
