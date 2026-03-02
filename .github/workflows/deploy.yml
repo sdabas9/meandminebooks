@@ -39,6 +39,37 @@ jobs:
             -t ${{ steps.ecr.outputs.registry }}/${{ env.ECR_FRONTEND }}:latest frontend/
           docker push ${{ steps.ecr.outputs.registry }}/${{ env.ECR_FRONTEND }}:latest
 
+      - name: Run database migrations
+        run: |
+          TASK_ARN=$(aws ecs run-task \
+            --cluster ${{ env.ECS_CLUSTER }} \
+            --task-definition mamb-backend \
+            --launch-type FARGATE \
+            --network-configuration '{
+              "awsvpcConfiguration": {
+                "subnets": ["subnet-0b87f89c7dda2289c", "subnet-0ff9d34bb52e5e1fb"],
+                "securityGroups": ["sg-089f01f4e36de19ec"],
+                "assignPublicIp": "ENABLED"
+              }
+            }' \
+            --overrides '{
+              "containerOverrides": [{
+                "name": "backend",
+                "command": ["alembic", "upgrade", "head"]
+              }]
+            }' \
+            --query 'tasks[0].taskArn' \
+            --output text)
+          echo "Migration task: $TASK_ARN"
+          aws ecs wait tasks-stopped --cluster ${{ env.ECS_CLUSTER }} --tasks "$TASK_ARN"
+          EXIT_CODE=$(aws ecs describe-tasks --cluster ${{ env.ECS_CLUSTER }} --tasks "$TASK_ARN" \
+            --query 'tasks[0].containers[0].exitCode' --output text)
+          echo "Migration exit code: $EXIT_CODE"
+          if [ "$EXIT_CODE" != "0" ]; then
+            echo "::error::Database migration failed with exit code $EXIT_CODE"
+            exit 1
+          fi
+
       - name: Deploy backend
         run: aws ecs update-service --cluster ${{ env.ECS_CLUSTER }} --service mamb-backend --force-new-deployment
 
