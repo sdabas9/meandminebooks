@@ -24,7 +24,7 @@ Evaluate the story on:
 1. Age-appropriateness of language for age {kid_age}
 2. Whether the theme of {theme} is clearly woven into the story
 3. Story structure, pacing, and engagement
-4. Appropriate length (approximately 1000 words for a 16-page picture book)
+4. Appropriate length (approximately 1000 words for a 4-page picture book with long, rich text per page)
 5. MUST INCLUDE / MUST AVOID compliance
 6. Repeat phrase usage (should appear 3+ times if present)
 7. Whether the ending feels warm and callbacks to earlier moments

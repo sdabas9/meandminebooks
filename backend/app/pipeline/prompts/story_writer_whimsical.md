@@ -21,6 +21,6 @@ Rules:
 - Show actions and feelings; keep conflict gentle and funny.
 - Invent a repeat phrase and use it 3+ times as a comic refrain.
 - End with a punchline, a wink, or a wonderfully silly twist.
-- The story should be approximately 1000 words — enough for a 16-page picture book.
+- The story should be approximately 1000 words — enough for a 4-page picture book with long, rich text per page.
 
 Return ONLY the story text as plain prose. No page numbers, no JSON, no headings.

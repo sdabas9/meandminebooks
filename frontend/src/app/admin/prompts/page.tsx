@@ -38,7 +38,7 @@ const LABELS: Record<PromptKey, string> = {
 };
 
 const DESCRIPTIONS: Record<PromptKey, string> = {
-  story_writer: "Generates the initial 16-page story draft from user input.",
+  story_writer: "Generates the initial 4-page story draft from user input.",
   story_rewriter: "Revises the story based on editor feedback while keeping structure.",
   story_editor: "Reviews the story and provides diagnostic feedback without rewriting.",
   character_sheet: "Analyzes a reference photo to create a character description.",
@@ -77,7 +77,7 @@ const PROMPT_META: Record<PromptKey, PromptMeta> = {
   art_director: {
     inputs: ["{kid_name}", "{kid_age}", "{kid_gender}", "{story_text}"],
     output: "story_pages + image_prompts",
-    outputFormat: "JSON array of {page_number, text, image_prompt} — breaks story into 16 pages with image prompts",
+    outputFormat: "JSON array of {page_number, text, image_prompt} — breaks story into 4 pages with image prompts",
   },
   image_generator: {
     inputs: ["{kid_name}", "{kid_age}", "{kid_gender}", "{art_director_prompt}", "{character_description}"],

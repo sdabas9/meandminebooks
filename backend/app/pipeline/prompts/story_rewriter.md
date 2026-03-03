@@ -16,6 +16,6 @@ Original story:
 Editor feedback:
 {editor_feedback}
 
-Incorporate the editor's feedback and return the revised story. Keep it approximately 1000 words — enough for a 16-page picture book.
+Incorporate the editor's feedback and return the revised story. Keep it approximately 1000 words — enough for a 4-page picture book with long, rich text per page.
 
 Return ONLY the revised story text as plain prose. No page numbers, no JSON, no headings.
