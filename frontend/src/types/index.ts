@@ -76,8 +76,6 @@ export interface ModelConfig {
   story_model_provider: string;
   openai_story_model: string;
   anthropic_story_model: string;
-  vision_model_provider: string;
-  google_vision_model: string;
   image_model_provider: string;
   google_image_model: string;
   google_nano_banana_image_model: string;

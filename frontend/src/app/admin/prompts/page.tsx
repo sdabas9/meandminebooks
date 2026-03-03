@@ -92,13 +92,13 @@ const PROMPT_META: Record<PromptKey, PromptMeta> = {
 };
 
 // Which model category each prompt uses
-type ModelCategory = "story" | "vision" | "image";
+type ModelCategory = "story" | "image";
 
 const PROMPT_MODEL_CATEGORY: Record<PromptKey, ModelCategory> = {
   story_writer: "story",
   story_editor: "story",
   story_rewriter: "story",
-  character_sheet: "vision",
+  character_sheet: "story",
   art_director: "story",
   image_generator: "image",
   image_illustrator: "image",
@@ -106,11 +106,6 @@ const PROMPT_MODEL_CATEGORY: Record<PromptKey, ModelCategory> = {
 
 const PROVIDER_OPTIONS: Record<ModelCategory, { value: string; label: string }[]> = {
   story: [
-    { value: "openai", label: "OpenAI" },
-    { value: "anthropic", label: "Anthropic" },
-  ],
-  vision: [
-    { value: "google", label: "Google" },
     { value: "openai", label: "OpenAI" },
     { value: "anthropic", label: "Anthropic" },
   ],
@@ -130,18 +125,11 @@ const STORY_WRITER_STYLES = [
 // Map category + provider to the config key for the model ID
 function getProviderKey(category: ModelCategory): keyof ModelConfig {
   if (category === "story") return "story_model_provider";
-  if (category === "vision") return "vision_model_provider";
   return "image_model_provider";
 }
 
 function getModelIdKey(category: ModelCategory, provider: string): keyof ModelConfig | null {
   if (category === "story") {
-    if (provider === "openai") return "openai_story_model";
-    if (provider === "anthropic") return "anthropic_story_model";
-  }
-  if (category === "vision") {
-    if (provider === "google") return "google_vision_model";
-    // vision uses story model IDs for openai/anthropic
     if (provider === "openai") return "openai_story_model";
     if (provider === "anthropic") return "anthropic_story_model";
   }

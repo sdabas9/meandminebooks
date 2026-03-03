@@ -41,8 +41,6 @@ class ModelConfigResponse(BaseModel):
     story_model_provider: str
     openai_story_model: str
     anthropic_story_model: str
-    vision_model_provider: str
-    google_vision_model: str
     image_model_provider: str
     google_image_model: str
     google_nano_banana_image_model: str
@@ -58,8 +56,6 @@ class ModelConfigUpdate(BaseModel):
     story_model_provider: str | None = None
     openai_story_model: str | None = None
     anthropic_story_model: str | None = None
-    vision_model_provider: str | None = None
-    google_vision_model: str | None = None
     image_model_provider: str | None = None
     google_image_model: str | None = None
     google_nano_banana_image_model: str | None = None
@@ -126,8 +122,6 @@ async def get_config():
         story_model_provider=settings.story_model_provider,
         openai_story_model=settings.openai_story_model,
         anthropic_story_model=settings.anthropic_story_model,
-        vision_model_provider=settings.vision_model_provider,
-        google_vision_model=settings.google_vision_model,
         image_model_provider=settings.image_model_provider,
         google_image_model=settings.google_image_model,
         google_nano_banana_image_model=settings.google_nano_banana_image_model,

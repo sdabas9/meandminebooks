@@ -19,8 +19,6 @@ const DEFAULT_CONFIG: ModelConfig = {
   story_model_provider: "openai",
   openai_story_model: "",
   anthropic_story_model: "",
-  vision_model_provider: "google",
-  google_vision_model: "",
   image_model_provider: "google",
   google_image_model: "",
   google_nano_banana_image_model: "",
@@ -153,7 +151,7 @@ export default function AdminConfigPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Model Configuration</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Configure the AI models used for story generation, vision analysis, and
+          Configure the AI models used for story generation and
           image creation.
         </p>
       </div>
@@ -200,42 +198,6 @@ export default function AdminConfigPage() {
                   updateField("anthropic_story_model", e.target.value)
                 }
                 placeholder="e.g. claude-sonnet-4-20250514"
-              />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Vision Model */}
-      <Card>
-        <CardContent className="space-y-5 pt-6">
-          <h2 className="text-lg font-semibold">Vision Model</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="vision_model_provider">Provider</Label>
-              <Select
-                value={config.vision_model_provider}
-                onValueChange={(v) => updateField("vision_model_provider", v)}
-              >
-                <SelectTrigger id="vision_model_provider" className="w-full">
-                  <SelectValue placeholder="Select provider" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="google">Google</SelectItem>
-                  <SelectItem value="openai">OpenAI</SelectItem>
-                  <SelectItem value="anthropic">Anthropic</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="google_vision_model">Google Vision Model</Label>
-              <Input
-                id="google_vision_model"
-                value={config.google_vision_model}
-                onChange={(e) =>
-                  updateField("google_vision_model", e.target.value)
-                }
-                placeholder="e.g. gemini-2.0-flash"
               />
             </div>
           </div>

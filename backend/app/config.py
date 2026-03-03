@@ -35,10 +35,6 @@ class Settings(BaseSettings):
     openai_story_model: str = "gpt-5.2"
     anthropic_story_model: str = "claude-sonnet-4-20250514"
 
-    # Vision model (character sheet): "google", "openai", or "anthropic"
-    vision_model_provider: str = "google"
-    google_vision_model: str = "gemini-3-pro-image-preview"
-
     # Image model: "google", "google_nano_banana", or "openai"
     image_model_provider: str = "google"
     # Model IDs per provider
