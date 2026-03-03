@@ -25,6 +25,10 @@ def generate_book_task(self, book_id: str, photo_url: str):
     loop = asyncio.new_event_loop()
     asyncio.set_event_loop(loop)
     try:
+        # Reload admin config from DB so changes take effect without worker restart
+        from app.config_db import load_config_into_env
+        loop.run_until_complete(load_config_into_env())
+
         loop.run_until_complete(_run_pipeline(book_id, photo_url))
     except Exception as exc:
         loop.run_until_complete(_mark_failed(book_id, str(exc)))
