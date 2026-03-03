@@ -4,6 +4,7 @@ On startup, load admin-configurable settings from the DB into os.environ
 so that Settings() picks them up. On save, write to DB + os.environ.
 """
 
+import json
 import logging
 import os
 from datetime import datetime, timezone
@@ -89,15 +90,17 @@ async def save_config(updates: dict[str, str]) -> None:
         current_data.update(updates)
         now = datetime.now(timezone.utc).isoformat()
 
+        data_json = json.dumps(current_data)
+
         if row:
             await session.execute(
-                text("UPDATE app_config SET data = :data, updated_at = :now WHERE id = 1"),
-                {"data": current_data, "now": now},
+                text("UPDATE app_config SET data = cast(:data as jsonb), updated_at = :now WHERE id = 1"),
+                {"data": data_json, "now": now},
             )
         else:
             await session.execute(
-                text("INSERT INTO app_config (id, data, updated_at) VALUES (1, :data, :now)"),
-                {"data": current_data, "now": now},
+                text("INSERT INTO app_config (id, data, updated_at) VALUES (1, cast(:data as jsonb), :now)"),
+                {"data": data_json, "now": now},
             )
 
         await session.commit()
