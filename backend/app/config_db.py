@@ -88,7 +88,7 @@ async def save_config(updates: dict[str, str]) -> None:
 
         # Merge updates
         current_data.update(updates)
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(timezone.utc)
 
         data_json = json.dumps(current_data)
 
