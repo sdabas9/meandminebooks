@@ -10,6 +10,7 @@ Brief:
 - Objects to include: {objects}
 - MUST INCLUDE: {kid_name} as the main character, other kids or animals as supporting characters
 - MUST AVOID: parents, relatives, siblings, family members, fantasy creatures, magical objects, sadness
+- MAX 5 named human characters (including {kid_name}). Use animals or group references ("the other kids") if you need more.
 
 Rules:
 - Audience first: match age {kid_age} vocabulary and emotional intensity.

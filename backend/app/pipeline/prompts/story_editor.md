@@ -16,6 +16,7 @@ Brief:
 - Objects to include: {objects}
 - MUST INCLUDE: {kid_name} as the main character, other kids or animals as supporting characters
 - MUST AVOID: parents, relatives, siblings, family members, fantasy creatures, magical objects
+- MAX 5 named human characters (including {kid_name})
 
 Story:
 {story_text}
